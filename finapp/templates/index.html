@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FinCalc Pro — Engineering Economics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --glass: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,255,255,0.14);
+    --glass-hover: rgba(255,255,255,0.12);
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --gold: #fbbf24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: #050b18;
+    color: #e2e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated mesh background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(56,189,248,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 80%, rgba(167,139,250,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(52,211,153,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grid overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .glass-strong {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+  }
+
+  /* Header */
+  .header {
+    position: relative;
+    z-index: 10;
+    padding: 2rem 2rem 0;
+    text-align: center;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(167,139,250,0.2));
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+  }
+
+  .logo-badge::before {
+    content: '◆';
+    font-size: 0.6rem;
+    color: var(--accent2);
+  }
+
+  h1.title {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #f0f9ff 0%, var(--accent) 40%, var(--accent2) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.6rem;
+  }
+
+  .subtitle {
+    color: rgba(148,163,184,0.9);
+    font-size: 1.05rem;
+    font-weight: 400;
+    margin-bottom: 2.5rem;
+  }
+
+  /* Main layout */
+  .container {
+    position: relative;
+    z-index: 10;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 800px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    border-radius: 20px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover { transform: translateY(-2px); }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  }
+
+  .card-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(148,163,184,0.7);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--glass-border);
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(148,163,184,0.9);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+  }
+
+  select, input[type="text"], input[type="number"] {
+    width: 100%;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    color: #f1f5f9;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    margin-bottom: 1rem;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+  }
+
+  select option { background: #0f172a; }
+
+  .btn-calc {
+    width: 100%;
+    padding: 0.85rem;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-calc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-calc:hover { opacity: 0.92; transform: scale(0.99); }
+  .btn-calc:hover::after { opacity: 1; }
+
+  /* Result box */
+  .result-box {
+    border-radius: 14px;
+    padding: 1.2rem 1.5rem;
+    margin-top: 1rem;
+    background: linear-gradient(135deg, rgba(52,211,153,0.1), rgba(56,189,248,0.08));
+    border: 1px solid rgba(52,211,153,0.25);
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .result-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 0.3rem;
+  }
+
+  .result-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .result-formula {
+    font-size: 0.8rem;
+    color: rgba(148,163,184,0.7);
+    margin-top: 0.2rem;
+  }
+
+  .error-box {
+    border-radius: 14px;
+    padding: 1rem 1.4rem;
+    margin-top: 1rem;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    font-size: 0.9rem;
+  }
+
+  /* Dynamic input fields */
+  .input-group { display: none; }
+  .input-group.active { display: block; }
+
+  /* Category badge */
+  .cat-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  /* History */
+  .history-panel {
+    grid-column: 1 / -1;
+  }
+
+  .history-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+    font-size: 0.88rem;
+  }
+
+  .history-table thead th {
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(148,163,184,0.6);
+    padding: 0 1rem 0.5rem;
+  }
+
+  .history-table tbody tr {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+
+  .history-table tbody tr:hover { background: rgba(255,255,255,0.08); }
+
+  .history-table tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+  }
+
+  .history-table tbody td:first-child { border-radius: 10px 0 0 10px; }
+  .history-table tbody td:last-child { border-radius: 0 10px 10px 0; }
+
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+
+  .ts { color: rgba(148,163,184,0.5); font-size: 0.75rem; }
+
+  .btn-clear {
+    padding: 0.55rem 1.2rem;
+    border-radius: 8px;
+    border: 1px solid rgba(239,68,68,0.3);
+    background: rgba(239,68,68,0.1);
+    color: #fca5a5;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.2s;
+  }
+  .btn-clear:hover { background: rgba(239,68,68,0.2); }
+
+  .empty-history {
+    text-align: center;
+    padding: 3rem;
+    color: rgba(148,163,184,0.4);
+    font-size: 0.9rem;
+  }
+
+  /* Category colors */
+  .cat-tvm    { background: rgba(56,189,248,0.15);  color: #7dd3fc; }
+  .cat-ann    { background: rgba(167,139,250,0.15); color: #c4b5fd; }
+  .cat-dep    { background: rgba(251,191,36,0.15);  color: #fcd34d; }
+  .cat-bep    { background: rgba(52,211,153,0.15);  color: #6ee7b7; }
+  .cat-inv    { background: rgba(251,113,133,0.15); color: #fda4af; }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    flex: 1;
+    min-width: 120px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-lbl {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(148,163,184,0.5);
+    margin-top: 0.2rem;
+  }
+
+  /* Animations */
+  @keyframes popIn {
+    0%  { opacity: 0; transform: scale(0.9) translateY(8px); }
+    100%{ opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: fadeUp 0.5s ease both; }
+  .card:nth-child(1){ animation-delay: 0.05s; }
+  .card:nth-child(2){ animation-delay: 0.1s; }
+  .card:nth-child(3){ animation-delay: 0.15s; }
+
+  /* Formula select group headers */
+  optgroup { color: rgba(148,163,184,0.7); font-size: 0.8rem; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-badge">Engineering Economics Suite</div>
+  <h1 class="title">FinCalc Pro</h1>
+  <p class="subtitle">Precision financial calculations with persistent history</p>
+</div>
+
+<!-- MAIN GRID -->
+<div class="container">
+
+  <!-- CALCULATOR CARD -->
+  <div class="card glass-strong">
+    <div class="card-title">
+      <span>⚡</span> Calculator
+    </div>
+
+    <form method="POST" action="/calculate">
+      <!-- Formula selector -->
+      <label for="formula">Select Formula</label>
+      <select name="formula" id="formula" onchange="showFields(this.value)">
+        <option value="">— Choose a formula —</option>
+
+        <optgroup label="⏱ Time Value of Money">
+          <option value="simple_interest">Simple Interest</option>
+          <option value="compound_interest">Compound Interest</option>
+          <option value="present_value">Present Value (PV)</option>
+          <option value="future_value">Future Value (FV)</option>
+        </optgroup>
+
+        <optgroup label="📆 Annuities">
+          <option value="fv_annuity">Future Value of Annuity</option>
+          <option value="pv_annuity">Present Value of Annuity</option>
+        </optgroup>
+
+        <optgroup label="📉 Depreciation">
+          <option value="straight_line_dep">Straight-Line Depreciation</option>
+          <option value="declining_balance">Declining Balance (Book Value)</option>
+        </optgroup>
+
+        <optgroup label="⚖️ Break-Even">
+          <option value="break_even">Break-Even Point</option>
+        </optgroup>
+
+        <optgroup label="💹 Investment & Cash Flows">
+          <option value="npv">Net Present Value (NPV)</option>
+          <option value="irr">Internal Rate of Return (IRR)</option>
+          <option value="payback_period">Payback Period</option>
+          <option value="bcr">Benefit-Cost Ratio (BCR)</option>
+        </optgroup>
+      </select>
+
+      <!-- ── Dynamic Input Groups ── -->
+
+      <div class="input-group" id="fields-simple_interest">
+        <label>Principal ($)</label>
+        <input type="number" name="principal" step="any" placeholder="e.g. 10000"/>
+        <label>Annual Rate (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 5"/>
+        <label>Time (years)</label>
+        <input type="number" name="time" step="any" placeholder="e.g. 3"/>
+      </div>
+
+      <div class="input-group" id="fields-compound_interest">
+        <label>Principal ($)</label>
+        <input type="number" name="principal" step="any" placeholder="e.g. 10000"/>
+        <label>Annual Rate (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 5"/>
+        <label>Compounding periods / year</label>
+        <input type="number" name="n" step="any" placeholder="e.g. 12 (monthly)"/>
+        <label>Time (years)</label>
+        <input type="number" name="time" step="any" placeholder="e.g. 5"/>
+      </div>
+
+      <div class="input-group" id="fields-present_value">
+        <label>Future Value ($)</label>
+        <input type="number" name="future_value" step="any" placeholder="e.g. 15000"/>
+        <label>Discount Rate (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 8"/>
+        <label>Periods (n)</label>
+        <input type="number" name="periods" step="any" placeholder="e.g. 10"/>
+      </div>
+
+      <div class="input-group" id="fields-future_value">
+        <label>Present Value ($)</label>
+        <input type="number" name="present_value" step="any" placeholder="e.g. 5000"/>
+        <label>Interest Rate (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 7"/>
+        <label>Periods (n)</label>
+        <input type="number" name="periods" step="any" placeholder="e.g. 8"/>
+      </div>
+
+      <div class="input-group" id="fields-fv_annuity">
+        <label>Payment per Period ($)</label>
+        <input type="number" name="payment" step="any" placeholder="e.g. 500"/>
+        <label>Rate per Period (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 6"/>
+        <label>Number of Periods</label>
+        <input type="number" name="periods" step="any" placeholder="e.g. 20"/>
+      </div>
+
+      <div class="input-group" id="fields-pv_annuity">
+        <label>Payment per Period ($)</label>
+        <input type="number" name="payment" step="any" placeholder="e.g. 500"/>
+        <label>Rate per Period (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 6"/>
+        <label>Number of Periods</label>
+        <input type="number" name="periods" step="any" placeholder="e.g. 20"/>
+      </div>
+
+      <div class="input-group" id="fields-straight_line_dep">
+        <label>Asset Cost ($)</label>
+        <input type="number" name="cost" step="any" placeholder="e.g. 50000"/>
+        <label>Salvage Value ($)</label>
+        <input type="number" name="salvage" step="any" placeholder="e.g. 5000"/>
+        <label>Useful Life (years)</label>
+        <input type="number" name="life" step="any" placeholder="e.g. 10"/>
+      </div>
+
+      <div class="input-group" id="fields-declining_balance">
+        <label>Asset Cost ($)</label>
+        <input type="number" name="cost" step="any" placeholder="e.g. 50000"/>
+        <label>Depreciation Rate (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 20"/>
+        <label>Year (to find book value)</label>
+        <input type="number" name="year" step="1" placeholder="e.g. 3"/>
+      </div>
+
+      <div class="input-group" id="fields-break_even">
+        <label>Fixed Costs ($)</label>
+        <input type="number" name="fixed_costs" step="any" placeholder="e.g. 100000"/>
+        <label>Selling Price per Unit ($)</label>
+        <input type="number" name="price" step="any" placeholder="e.g. 50"/>
+        <label>Variable Cost per Unit ($)</label>
+        <input type="number" name="variable_cost" step="any" placeholder="e.g. 30"/>
+      </div>
+
+      <div class="input-group" id="fields-npv">
+        <label>Discount Rate (%)</label>
+        <input type="number" name="rate" step="any" placeholder="e.g. 10"/>
+        <label>Cash Flows (comma-separated, first = initial investment as negative)</label>
+        <input type="text" name="cash_flows" placeholder="e.g. -50000, 15000, 18000, 22000"/>
+      </div>
+
+      <div class="input-group" id="fields-irr">
+        <label>Cash Flows (comma-separated, first = initial outflow as negative)</label>
+        <input type="text" name="cash_flows" placeholder="e.g. -50000, 15000, 18000, 22000"/>
+      </div>
+
+      <div class="input-group" id="fields-payback_period">
+        <label>Initial Investment ($)</label>
+        <input type="number" name="initial_investment" step="any" placeholder="e.g. 50000"/>
+        <label>Annual Cash Inflows (comma-separated)</label>
+        <input type="text" name="cash_flows" placeholder="e.g. 15000, 18000, 22000"/>
+      </div>
+
+      <div class="input-group" id="fields-bcr">
+        <label>Total Benefits (PV) ($)</label>
+        <input type="number" name="benefits" step="any" placeholder="e.g. 120000"/>
+        <label>Total Costs (PV) ($)</label>
+        <input type="number" name="costs" step="any" placeholder="e.g. 80000"/>
+      </div>
+
+      <button type="submit" class="btn-calc" id="calcBtn" disabled>
+        Calculate ⟶
+      </button>
+    </form>
+
+    <!-- Result -->
+    {% if result %}
+    <div class="result-box">
+      <div class="result-label">✓ Result — {{ category }}</div>
+      <div class="result-value">{{ result }}</div>
+      <div class="result-formula">{{ formula }}</div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="error-box">⚠ Error: {{ error }}</div>
+    {% endif %}
+  </div>
+
+  <!-- INFO / FORMULA GUIDE CARD -->
+  <div class="card glass" style="align-self: start;">
+    <div class="card-title">
+      <span>📐</span> Formula Reference
+    </div>
+
+    <div id="formula-guide" style="color: rgba(148,163,184,0.6); font-size:0.88rem; text-align:center; padding: 2rem 0;">
+      Select a formula above to see its definition here.
+    </div>
+
+    <div class="formula-info" id="info-simple_interest" style="display:none">
+      <span class="cat-badge cat-tvm">Time Value of Money</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Simple Interest</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Calculates interest earned on the principal only — no compounding.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        I = P × r × t
+      </div>
+      <ul style="margin-top:0.8rem;padding-left:1rem;font-size:0.83rem;color:rgba(148,163,184,0.7);line-height:1.9;">
+        <li>P = Principal amount</li><li>r = Annual interest rate (decimal)</li><li>t = Time in years</li>
+      </ul>
+    </div>
+
+    <div class="formula-info" id="info-compound_interest" style="display:none">
+      <span class="cat-badge cat-tvm">Time Value of Money</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Compound Interest</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Interest is calculated on both principal and accumulated interest.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        A = P(1 + r/n)^(nt)
+      </div>
+      <ul style="margin-top:0.8rem;padding-left:1rem;font-size:0.83rem;color:rgba(148,163,184,0.7);line-height:1.9;">
+        <li>P = Principal</li><li>r = Annual rate</li><li>n = Compounding freq/year</li><li>t = Years</li>
+      </ul>
+    </div>
+
+    <div class="formula-info" id="info-present_value" style="display:none">
+      <span class="cat-badge cat-tvm">Time Value of Money</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Present Value (PV)</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Today's value of a future sum of money, discounted at a given rate.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        PV = FV / (1 + r)^n
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-future_value" style="display:none">
+      <span class="cat-badge cat-tvm">Time Value of Money</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Future Value (FV)</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">The value of a current asset at a future date based on an assumed growth rate.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        FV = PV × (1 + r)^n
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-fv_annuity" style="display:none">
+      <span class="cat-badge cat-ann">Annuities</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">FV of Annuity</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Future value of a series of equal payments made at regular intervals.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        FVA = PMT × [(1+r)^n − 1] / r
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-pv_annuity" style="display:none">
+      <span class="cat-badge cat-ann">Annuities</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">PV of Annuity</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,248,0.8);margin-bottom:0.8rem;">Present value of a series of equal future payments.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        PVA = PMT × [1 − (1+r)^-n] / r
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-straight_line_dep" style="display:none">
+      <span class="cat-badge cat-dep">Depreciation</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Straight-Line Depreciation</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Spreads an asset's cost evenly over its useful life.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        D = (Cost − Salvage) / Life
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-declining_balance" style="display:none">
+      <span class="cat-badge cat-dep">Depreciation</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Declining Balance</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Book value of asset after N years at a fixed depreciation rate.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        BV = Cost × (1 − r)^n
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-break_even" style="display:none">
+      <span class="cat-badge cat-bep">Break-Even</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Break-Even Point</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Units to sell to cover all costs — zero profit, zero loss.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        BEP = FC / (P − VC)
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-npv" style="display:none">
+      <span class="cat-badge cat-inv">Investment</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Net Present Value</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Sum of PV of all cash flows. Positive NPV = project adds value.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        NPV = Σ CFt / (1+r)^t
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-irr" style="display:none">
+      <span class="cat-badge cat-inv">Investment</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Internal Rate of Return</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">The discount rate that makes NPV = 0. Accept if IRR &gt; WACC.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        0 = Σ CFt / (1+IRR)^t
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-payback_period" style="display:none">
+      <span class="cat-badge cat-inv">Investment</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Payback Period</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Number of periods to recover the initial investment from cash inflows.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        PP = Initial Inv / Annual CF
+      </div>
+    </div>
+
+    <div class="formula-info" id="info-bcr" style="display:none">
+      <span class="cat-badge cat-inv">Investment</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0.5rem 0 0.3rem;">Benefit-Cost Ratio</h3>
+      <p style="font-size:0.88rem;color:rgba(148,163,184,0.8);margin-bottom:0.8rem;">Ratio of PV of benefits to PV of costs. BCR &gt; 1 = viable project.</p>
+      <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:0.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--accent);">
+        BCR = PV(Benefits) / PV(Costs)
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY PANEL -->
+  <div class="card glass history-panel">
+    <div class="card-title" style="margin-bottom:1rem;">
+      <span>🗂</span> Calculation History
+
+      {% if history %}
+      <form method="POST" action="/clear" style="margin-left:auto;">
+        <button type="submit" class="btn-clear">🗑 Clear All</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <!-- Stats chips -->
+    {% if history %}
+    <div class="stats-bar">
+      <div class="stat-chip">
+        <div class="stat-num">{{ history|length }}</div>
+        <div class="stat-lbl">Total Calcs</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" style="color:var(--accent2);">
+          {{ history|map(attribute='category')|list|unique|list|length }}
+        </div>
+        <div class="stat-lbl">Categories</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" style="color:var(--accent3);">
+          {{ history[0].formula if history else '—' }}
+        </div>
+        <div class="stat-lbl">Last Formula</div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if history %}
+    <div style="overflow-x:auto;">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Category</th>
+            <th>Formula</th>
+            <th>Inputs</th>
+            <th>Result</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+          <tr>
+            <td class="mono" style="color:rgba(148,163,184,0.4);">{{ loop.index }}</td>
+            <td>
+              {% set cat_map = {
+                'Time Value of Money': 'cat-tvm',
+                'Annuities': 'cat-ann',
+                'Depreciation': 'cat-dep',
+                'Break-Even Analysis': 'cat-bep',
+                'Investment & Cash Flows': 'cat-inv'
+              } %}
+              <span class="cat-badge {{ cat_map.get(h.category, '') }}" style="white-space:nowrap;">{{ h.category }}</span>
+            </td>
+            <td style="font-weight:600;white-space:nowrap;">{{ h.formula }}</td>
+            <td class="mono" style="color:rgba(148,163,184,0.6);font-size:0.78rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              {% set inp = h.inputs | tojson %}{{ h.inputs | replace('"','') | replace('{','') | replace('}','') | replace('\\','') }}
+            </td>
+            <td class="mono" style="color:var(--accent3);font-weight:600;white-space:nowrap;">{{ h.result }}</td>
+            <td class="ts" style="white-space:nowrap;">{{ h.timestamp.strftime('%m/%d %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-history">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">📊</div>
+      No calculations yet. Run your first formula above!
+    </div>
+    {% endif %}
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const formulas = ["simple_interest","compound_interest","present_value","future_value",
+  "fv_annuity","pv_annuity","straight_line_dep","declining_balance",
+  "break_even","npv","irr","payback_period","bcr"];
+
+function showFields(val) {
+  // Hide all
+  formulas.forEach(f => {
+    const el = document.getElementById('fields-' + f);
+    if (el) el.classList.remove('active');
+    const info = document.getElementById('info-' + f);
+    if (info) info.style.display = 'none';
+  });
+  document.getElementById('formula-guide').style.display = 'none';
+
+  // Show selected
+  if (val) {
+    const el = document.getElementById('fields-' + val);
+    if (el) el.classList.add('active');
+    const info = document.getElementById('info-' + val);
+    if (info) info.style.display = 'block';
+    document.getElementById('calcBtn').disabled = false;
+  } else {
+    document.getElementById('formula-guide').style.display = 'block';
+    document.getElementById('calcBtn').disabled = true;
+  }
+}
+
+// Restore selection after form submit
+const sel = document.getElementById('formula');
+if (sel.value) showFields(sel.value);
+</script>
+
+</body>
+</html>
